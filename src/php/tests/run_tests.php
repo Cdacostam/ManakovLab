@@ -323,7 +323,7 @@ check('Caputo linear mode against the Mittag-Leffler solution, nu = 1/2, order 3
     assertTrue(abs($order - 1.5) < 0.05, "order $order");
 });
 
-check('Convergence study withholds orders whose errors saturate (Nx = 128, D2-H2)', function (): void {
+check('Convergence study withholds orders whose errors saturate (Nx = 128)', function (): void {
     $r = (new Simulation(problemFrom('classic-exact', ['params' => ['Nx' => 128]])))->run();
     $c = $r['convergence'];
     assertTrue(count($c['saturated']) >= 2, 'saturated ' . json_encode($c['saturated']));
@@ -339,7 +339,7 @@ check('Convergence study withholds orders whose errors saturate (Nx = 128, D2-H2
     assertTrue(abs(end($c['order']) - 2.0) < 0.01, 'order ' . end($c['order']));
 });
 
-check('Error is measured at every step when the outputs under-sample the coefficients (N1)', function (): void {
+check('Error is measured at every step when the outputs under-sample the coefficients', function (): void {
     $osc = ['beta' => '300 sin(40 pi t)', 'gamma' => '300 sin(40 pi t)', 'g' => '0', 'V' => '0'];
     $sol = [['eta' => 0.5, 'xi' => 2.5, 'x0' => 0, 'p1re' => 1, 'p1im' => 0, 'p2re' => 0, 'p2im' => 0]];
     $r = (new Simulation(problemFrom('classic-exact', ['params' => ['L' => 80, 'Nx' => 256, 'T' => 10, 'dt' => 0.0025],
@@ -411,6 +411,31 @@ check('Metadata state the scheme, grading and expected order actually used', fun
     $r = (new Simulation(problemFrom('caputo-decay', ['params' => ['nu' => 1.0, 'N' => 20, 'T' => 1, 'Nx' => 128]])))->run();
     assertTrue($r['meta']['expectedOrder'] == 2.0 && str_contains($r['meta']['scheme'], 'Strang') && abs($r['meta']['dtEffective'] - 0.05) < 1e-15, 'nu = 1');
     assertTrue($r['meta']['runtime_total'] >= $r['meta']['runtime_main'], 'timer');
+});
+
+check('Space-fractional model at alpha = 2 reproduces the classical model exactly', function (): void {
+    foreach (['classic-collision', 'classic-trap'] as $id) {
+        $over = ['params' => ['T' => 2, 'Nx' => 128, 'dt' => 0.01], 'exact' => false, 'convergence' => false];
+        $a = (new Simulation(problemFrom($id, $over)))->run();
+        $P = problemFrom($id, $over);
+        $P['model'] = 'space';
+        $P['alpha'] = 2.0;
+        $b = (new Simulation($P))->run();
+        $d = 0.0;
+        foreach (['q1', 'q2'] as $q) {
+            foreach (['re', 'im'] as $c) {
+                foreach ($a['final'][$q][$c] as $i => $v) {
+                    $d = max($d, abs($v - $b['final'][$q][$c][$i]));
+                }
+            }
+        }
+        assertTrue($d === 0.0, "$id: max difference $d");
+    }
+});
+
+check('Results carry the software and export-schema versions', function (): void {
+    $r = (new Simulation(problemFrom('classic-collision', ['params' => ['T' => 0.1, 'Nx' => 64, 'dt' => 0.05]])))->run();
+    assertTrue($r['meta']['version'] === MANAKOV_LAB_VERSION && $r['meta']['schemaVersion'] === MANAKOV_LAB_SCHEMA, 'meta');
 });
 
 printf("\n%d tests, %d failures\n", $count, $failures);

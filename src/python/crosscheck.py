@@ -15,8 +15,11 @@ compares, with the stated normalisation, every quantity it reports:
   iter    nonlinear iterations of every step (Caputo cases, L1 scheme), required to be identical step by step;
           their mean and maximum are printed
 
-A case passes only if every one of these is within its tolerance. The PHP values are rounded in the JSON
-(powers and H to 1e-14, peak to 1e-8, field to 1e-7), which sets the attainable agreement.
+A case passes only if every one of these is within its tolerance (TOL below). The PHP values are rounded in the
+JSON (powers and H to 1e-14, peak to 1e-8, field to 1e-7), which sets the attainable agreement; the tolerances
+are the rounding bound of each exported quantity (peak 1e-8, field 1e-7) or, for quantities exported at 1e-14,
+about five times the largest difference observed on the platforms tested (P 2e-13, H 1e-12; results/crosscheck.txt).
+Until 1.0.0 the tolerances were looser (P 1e-9, H 1e-8, peak and field 1e-6); 1.1.0 tightened them to these values.
 """
 from __future__ import annotations
 
@@ -29,7 +32,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
 from manakov_lab import run_preset  # noqa: E402
 
-TOL = {"P1": 1e-9, "P2": 1e-9, "peak": 1e-6, "H": 1e-8, "q": 1e-6, "err": 1e-8}
+TOL = {"P1": 1e-12, "P2": 1e-12, "peak": 1e-8, "H": 5e-12, "q": 1e-7, "err": 1e-8}
 
 
 def compare(case: dict) -> dict:

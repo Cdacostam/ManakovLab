@@ -259,7 +259,7 @@ def test_caputo_mittag_leffler():
 
 
 def test_saturated_orders_withheld():
-    """D2-H2: orders whose errors stop decreasing with dt are withheld (a posteriori test)."""
+    """Orders whose errors stop decreasing with dt are withheld (a posteriori test)."""
     r = run_preset('classic-exact', params=dict(Nx=128))
     C = r['convergence']
     assert len(C['saturated']) >= 2 and all(o is None for o in C['order'])
@@ -339,3 +339,35 @@ def test_expected_order_metadata():
     r = run_preset('caputo-decay', params=dict(nu=1.0, N=20, T=1.0, Nx=128))
     assert r['meta']['expectedOrder'] == 2.0 and abs(r['meta']['dtEffective'] - 0.05) < 1e-15
     assert r['meta']['runtime_total'] >= r['meta']['runtime_main']
+
+
+def test_alpha_two_is_classical():
+    """The space-fractional model at alpha = 2 reproduces the classical model bit for bit (|k|**2.0 == k*k)."""
+    P = problem('classic-collision', params=dict(T=2.0, Nx=128, dt=0.01))
+    a = Simulation(P).run()
+    b = Simulation(dict(P, model='space', alpha=2.0)).run()
+    assert np.array_equal(np.asarray(a['final']), np.asarray(b['final']))
+
+
+@pytest.mark.parametrize('nu', [0.3, 0.9, 0.99])
+def test_mittag_leffler_series_reference(nu):
+    """Linear Caputo mode q = E_nu(-i t^nu) e^{ix}, reference summed from the power series:
+    observed order min(r nu, 2 - nu) with the automatic grading (Section 3.1 of the article)."""
+    from manakov_lab.core import CaputoSolver
+    L, Nx, T = 2 * math.pi, 16, 0.25
+    x, _, _ = grid(L, Nx)
+    E = sum((-1j * T ** nu) ** j / math.gamma(nu * j + 1) for j in range(80))
+    r = min(10.0, (2 - nu) / nu)
+    errs = []
+    for N in (128, 256):
+        Q0 = np.stack([np.exp(1j * x), 0.5j * np.exp(1j * x)])
+        s = CaputoSolver(L, Nx, nu, lambda t: 1.0, lambda t: 0.0, lambda t: 0.0)
+        Q = s.solve(Q0, T, N, r, 10, lambda t, Q: None)
+        errs.append(float(np.max(np.abs(Q - E * Q0))))
+    assert abs(math.log2(errs[0] / errs[1]) - min(r * nu, 2 - nu)) < 0.1   # pre-asymptotic near nu = 1
+
+
+def test_schema_version_in_meta():
+    from manakov_lab import SCHEMA_VERSION, __version__
+    r = run_preset('classic-collision', params=dict(T=0.1, Nx=64, dt=0.05))
+    assert r['meta']['version'] == __version__ and r['meta']['schemaVersion'] == SCHEMA_VERSION

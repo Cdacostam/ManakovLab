@@ -1,7 +1,9 @@
 <?php
 declare(strict_types=1);
 
-const MANAKOV_LAB_VERSION = '1.0.0';
+const MANAKOV_LAB_VERSION = '1.1.0';
+/** Version of the JSON schema of results and setups (docs/EXPORT_SCHEMA.md); changes only when a field changes meaning or is removed. */
+const MANAKOV_LAB_SCHEMA = 1;
 
 require_once __DIR__ . '/ExprParser.php';
 require_once __DIR__ . '/Presets.php';

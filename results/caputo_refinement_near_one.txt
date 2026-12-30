@@ -1,0 +1,17 @@
+caputo-decay time refinement near nu = 1, Manakov Lab 1.1.0 (Python)
+nu=0.99  P(T)/P(0)  N=600: 0.632114  N=1200: 0.682301  N=2400: 0.714100  N=4800: 0.732318  N=9600: 0.742137  N=19200: 0.747240
+          successive differences 5.02e-02, 3.18e-02, 1.82e-02, 9.82e-03, 5.10e-03
+          observed orders 0.66, 0.80, 0.89, 0.94
+          Richardson limit with the last order: 0.752762
+nu=0.99  peak       N=600: 0.297049  N=1200: 0.265733  N=2400: 0.247236  N=4800: 0.235739  N=9600: 0.230897  N=19200: 0.228531
+          successive differences -3.13e-02, -1.85e-02, -1.15e-02, -4.84e-03, -2.37e-03
+          observed orders 0.76, 0.69, 1.25, 1.03
+          Richardson limit with the last order: 0.226269
+nu=0.95  P(T)/P(0)  N=600: 0.316702  N=1200: 0.319377  N=2400: 0.320949  N=4800: 0.321795  N=9600: 0.322228  N=19200: 0.322443
+          successive differences 2.67e-03, 1.57e-03, 8.46e-04, 4.33e-04, 2.15e-04
+          observed orders 0.77, 0.89, 0.97, 1.01
+          Richardson limit with the last order: 0.322657
+nu=0.95  peak       N=600: 0.081662  N=1200: 0.076345  N=2400: 0.073603  N=4800: 0.072297  N=9600: 0.071656  N=19200: 0.071344
+          successive differences -5.32e-03, -2.74e-03, -1.31e-03, -6.41e-04, -3.12e-04
+          observed orders 0.96, 1.07, 1.03, 1.04
+          Richardson limit with the last order: 0.071049

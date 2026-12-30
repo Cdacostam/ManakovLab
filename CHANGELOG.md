@@ -1,5 +1,42 @@
 # Changelog
 
+## 1.1.0
+
+The numerical core is unchanged: every number of the archived 1.0.0 outputs in `results/` is reproduced by 1.1.0.
+
+Verification
+- `src/python/verification_checks.py` (output in `results/verification_checks.txt`, `.json`) adds eight sections of checks:
+  robustness of the Anderson-accelerated L1 solver for nu = 0.05-0.99 and peak amplitudes 0.5-4, with plain Picard
+  iteration for comparison (`anderson`); periodic truncation of fractional solitons for alpha = 1.2, 1.5, 1.8,
+  Petviashvili tolerance and exact-mode orders on L = 40, 80, 160 (`domain`); the linear Caputo mode against
+  Mittag-Leffler references summed from their power series for nu = 0.1-0.99 (`mittag`); the space-fractional model
+  at alpha = 2 against the classical model (`alpha2`); and comparisons with two solvers written independently of the
+  Manakov Lab formulations, a fractional Adams-Bashforth-Moulton solver for spatially uniform Caputo data and a
+  Crank-Nicolson solver with the fractional centred difference for a space-fractional collision (`independent`).
+- `verification_checks.py corner` maps the limits of the nonlinear solver (amplitudes up to 10), compares Anderson
+  depths 0 to 20 and records the power bound of the L1 scheme; `src/php/tests/corner.php` repeats the first part in PHP.
+- New tests: alpha = 2 reproduces the classical model bit for bit (PHP and Python); Mittag-Leffler references for
+  nu = 0.3, 0.9, 0.99 (Python); version fields of the results (PHP and Python). PHP suite: 32 tests.
+- `verification_checks.py` also has `collision` (space-collision on L = 160 and 320 at fixed dx, alpha = 1.2 and 1.5)
+  and `alpha2limit` (profiles and a classical run for alpha = 1.9 to 1.999 against alpha = 2). The ABM reference
+  of `independent` is Richardson-extrapolated with its own observed order, and its error is reported.
+- `caputo_refinement.py --near-one` refines caputo-decay at nu = 0.99 and 0.95 up to N = 19200
+  (`results/caputo_refinement_near_one.txt`).
+- `crosscheck.py` tolerances tightened to the rounding of the exported values (peak 1e-8, field 1e-7) and to about
+  five times the largest observed difference for quantities exported at 1e-14 (powers 1e-12, H 5e-12); they were
+  1e-9, 1e-8 and 1e-6 in 1.0.0.
+- Figures are numbered as in the article: Fig. 3 is the convergence table of the web interface
+  (`reproduce/ui/make_figure3.js`); collision and power are Figs. 4 and 5.
+- `docs/VERIFICATION.md` documents the error norms, the sampling of the output times, the validity checks of the
+  exact references, the parameters of every verification run and the scope of the independent comparisons.
+- Continuous integration runs the PHP-Python cross-check (`export_reference.php` + `crosscheck.py`) and the fast
+  sections of `verification_checks.py` on every commit, so the two implementations are kept in lockstep.
+
+Exports
+- JSON exports carry `schema`, `schema_version` and `software_version`; results carry `meta.schemaVersion`. The
+  schema and its compatibility policy are documented in `docs/EXPORT_SCHEMA.md`.
+
+
 ## 1.0.0 (first public release)
 
 Numerics

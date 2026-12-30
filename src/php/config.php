@@ -27,7 +27,7 @@ return [
     'PLOTLY_CDN' => 'https://cdn.plot.ly/plotly-2.35.2.min.js',
     // Links shown in the page footers (a value still containing xxxx is treated as not yet available on the home page)
     'REPOSITORY_URL' => getenv('MANAKOV_REPOSITORY_URL') ?: 'https://github.com/Cdacostam/ManakovLab',
-    'CITATION_URL' => getenv('MANAKOV_CITATION_URL') ?: 'https://doi.org/10.5281/zenodo.24406892',
+    'CITATION_URL' => getenv('MANAKOV_CITATION_URL') ?: 'https://doi.org/10.5281/zenodo.25775274',
     // Zenodo DOI of the archived release, shown on the home page (bare DOI, without https://doi.org/)
-    'DOI' => getenv('MANAKOV_DOI') ?: '10.5281/zenodo.24406892',
+    'DOI' => getenv('MANAKOV_DOI') ?: '10.5281/zenodo.25775274',
 ];

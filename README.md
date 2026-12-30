@@ -9,7 +9,7 @@ studies. A NumPy port of the same core cross-checks the PHP results and runs ref
 |---|---|
 | Online instance | https://fizmako.com/manakov/ |
 | Source code (GitHub) | https://github.com/Cdacostam/ManakovLab |
-| Archived release (Zenodo) | [doi:10.5281/zenodo.24406892](https://doi.org/10.5281/zenodo.24406892) |
+| Archived release (Zenodo) | [doi:10.5281/zenodo.25775274](https://doi.org/10.5281/zenodo.25775274) |
 
 Manakov Lab is described in an article submitted to *SoftwareX*.
 
@@ -49,6 +49,7 @@ What the laboratory offers:
 src/php/      web application: pure-PHP numerical core, API, home page and laboratory (deploy this folder)
 src/python/   NumPy port of the same core (cross-check, figures, large refinements)
 results/      archived outputs of the reproduction commands below
+docs/         verification protocol (VERIFICATION.md) and JSON export schema (EXPORT_SCHEMA.md)
 reproduce/    make_figures.py, which redraws the figures of the article (written to reproduce/figures/)
 ```
 
@@ -72,16 +73,21 @@ All commands run from the repository root. `J` enables the OPcache JIT; it only 
 ```bash
 J="-d opcache.enable_cli=1 -d opcache.jit=tracing -d opcache.jit_buffer_size=128M"
 pip install -e "src/python[test,figures]"                                  # NumPy, pytest, matplotlib
-php $J src/php/tests/run_tests.php                                         # 30 tests
+php $J src/php/tests/run_tests.php                                         # 32 tests
 php $J src/php/tests/reproduce.php all --json=results/reproduce.json > results/reproduce.txt
 php $J src/php/tests/sweep.php --json=results/sweep.json > results/sweep.txt
+php $J src/php/tests/corner.php > results/corner_php.txt
 php $J src/php/tests/reproduce.php timing > results/timing_jit.txt      # machine-dependent
 php src/php/tests/reproduce.php timing > results/timing_nojit.txt        # same, without JIT
 php $J src/php/tests/export_reference.php results/php_reference.json
 python src/python/crosscheck.py results/php_reference.json > results/crosscheck.txt
 python src/python/caputo_refinement.py > results/caputo_refinement.txt
-python reproduce/make_figures.py results/reproduce.json                 # Figures 1-4 -> reproduce/figures/
+python src/python/caputo_refinement.py --near-one > results/caputo_refinement_near_one.txt
+python reproduce/make_figures.py results/reproduce.json                 # Figures 1, 2, 4, 5 -> reproduce/figures/
+python src/python/verification_checks.py --json=results/verification_checks.json > results/verification_checks.txt   # about 3 min
 ```
+
+The protocol behind each number (norms, output times, parameters) is in `docs/VERIFICATION.md`.
 
 What each command produces (table and section numbers refer to the article):
 
@@ -89,10 +95,14 @@ What each command produces (table and section numbers refer to the article):
 |---|---|---|
 | Convergence orders of the exact and manufactured references, Caputo memory study (N = 600, 1200) and every other number of Sections 3.1-3.3 (Tables 3-4); data of Figure 2 | `reproduce.php all` | `results/reproduce.txt`, `results/reproduce.json` |
 | Sweep of the a posteriori checks of exact mode: configurations, levels, errors, published and withheld orders (Sec. 3.1) | `sweep.php` | `results/sweep.txt`, `results/sweep.json` |
+| Iteration counts of the nonlinear solver for amplitudes 4 to 10, PHP core (Sec. 3.1) | `corner.php` | `results/corner_php.txt` |
 | Levels N = 2400 and 4800 of caputo-decay for ν = 0.6-0.9, observed orders and Richardson limits (Sec. 3.3) | `caputo_refinement.py` | `results/caputo_refinement.txt` |
+| Refinement of caputo-decay at ν = 0.99 and 0.95 up to N = 19200 (Sec. 3.3) | `caputo_refinement.py --near-one` | `results/caputo_refinement_near_one.txt` |
 | Agreement between the PHP and Python implementations (Sec. 3.1) | `export_reference.php`, then `crosscheck.py` | `results/php_reference.json`, `results/crosscheck.txt` |
 | Run times per preset, with and without JIT (Table 5; machine-dependent, archived values measured on the machine of Sec. 3.4) | `reproduce.php timing` | `results/timing_jit.txt`, `results/timing_nojit.txt` |
-| Figures 1-4: architecture, convergence (from `reproduce.json`), collision and power under Caputo memory (computed with the Python port) | `make_figures.py` | `reproduce/figures/Figure_*.pdf`, `.png` |
+| Additional verification checks: Anderson robustness over ν and amplitude, its limits and depth, fractional-soliton truncation and Petviashvili tolerance, Mittag-Leffler references for ν = 0.1-0.99, α = 2 against the classical model, comparisons with independently written solvers | `verification_checks.py` | `results/verification_checks.txt`, `results/verification_checks.json` |
+| Figures 1, 2, 4, 5: architecture, convergence (from `reproduce.json`), collision and power under Caputo memory (computed with the Python port) | `make_figures.py` | `reproduce/figures/Figure_*.pdf`, `.png` |
+| Figure 3: convergence tables of the web interface (classic-exact, Nx = 512 and 128) | `reproduce/ui/make_figure3.js` (local PHP server + headless Chrome) | `Figure_3_convergence_table.png` |
 
 ## Authors
 
@@ -101,7 +111,7 @@ Department of Mathematics and Statistics, Universidad Nacional de Colombia, Sede
 
 ## Citation
 
-Please cite the archived software version, [doi:10.5281/zenodo.24406892](https://doi.org/10.5281/zenodo.24406892);
+Please cite the archived software version, [doi:10.5281/zenodo.25775274](https://doi.org/10.5281/zenodo.25775274);
 see `CITATION.cff`.
 
 ## Licence

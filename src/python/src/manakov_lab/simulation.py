@@ -15,7 +15,7 @@ from typing import Optional
 
 import numpy as np
 
-from . import __version__
+from . import SCHEMA_VERSION, __version__
 import sys
 
 from .core import (CaputoSolver, SimulationError, SplitStepSolver, antiderivative_adaptive, fourier_shift,
@@ -499,7 +499,7 @@ class Simulation:
             res['convergence'] = self._convergence(exact, gamma_ex, forcing, Q0, err_max, sampling == 'every step', peak)
         caputo = isinstance(solver, CaputoSolver)
         res['meta'] = {
-            'version': __version__, 'Nx': Nx, 'L': P['L'], 'dx': dx, 'T': P['T'],
+            'version': __version__, 'schemaVersion': SCHEMA_VERSION, 'Nx': Nx, 'L': P['L'], 'dx': dx, 'T': P['T'],
             'dt': P.get('dt'), 'N': P.get('N'), 'r': P.get('r'), 'alpha': alpha, 'nu': P['nu'],
             'dtEffective': (P['T'] / (P['N'] if model == 'caputo' else self._steps_for(P['dt']))
                             if isinstance(solver, SplitStepSolver) else None),

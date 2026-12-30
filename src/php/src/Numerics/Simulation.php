@@ -826,6 +826,7 @@ final class Simulation
             'andersonDepth' => $solver instanceof CaputoSolver ? $solver->anderson : null,
             'runtime_main' => round($tMain, 3), 'runtime_total' => round(microtime(true) - $this->tCreated, 3),
             'version' => \MANAKOV_LAB_VERSION,
+            'schemaVersion' => \MANAKOV_LAB_SCHEMA,
             'engine' => 'PHP ' . PHP_VERSION . (function_exists('opcache_get_status') && (opcache_get_status(false)['jit']['on'] ?? false) ? ' + JIT' : ''),
             'scheme' => [
                 'classic' => 'Strang split-step Fourier (2nd order)',

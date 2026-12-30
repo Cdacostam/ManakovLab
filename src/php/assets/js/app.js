@@ -639,9 +639,13 @@
       S.t.forEach((t, i) => S.x.forEach((x, j) => out.push(`${t},${x},${S.I1[i][j]},${S.I2[i][j]}`)));
       download(`manakov-spacetime-${tag}.csv`, out.join('\n'));
     } else if (kind === 'json') {
-      download(`manakov-result-${tag}.json`, JSON.stringify({ input: state.input, result: R }), 'application/json');
+      download(`manakov-result-${tag}.json`, JSON.stringify({
+        schema: 'manakov-lab/result', schema_version: R.meta.schemaVersion ?? 1, software_version: R.meta.version,
+        input: state.input, result: R }), 'application/json');
     } else if (kind === 'config') {
-      download(`manakov-setup-${tag}.json`, JSON.stringify(state.setup, null, 2), 'application/json');
+      download(`manakov-setup-${tag}.json`, JSON.stringify({
+        schema: 'manakov-lab/setup', schema_version: R.meta.schemaVersion ?? 1, software_version: R.meta.version,
+        ...state.setup }, null, 2), 'application/json');
     }
   }
 

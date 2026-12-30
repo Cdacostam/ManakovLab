@@ -1,0 +1,157 @@
+Manakov Lab 1.1.0 (Python port, NumPy 2.5.3): additional verification checks
+
+== anderson: nonlinear solver of the L1 scheme over nu and amplitude ==
+one soliton, polarization (1, 0.7i), beta = gamma = 1, g = V = 0, L = 40, Nx = 512, T = 1, r = auto;
+amplitude = peak |q| = 2 eta. Cells: mean / max iterations per step, or the step where the run stopped.
+
+N = 64, plain Picard
+  nu      A = 0.5         A = 1           A = 2           A = 4         
+  0.05     23.9 / 32    stop @ 12     stop @ 1      stop @ 1    
+  0.1      18.3 / 29    stop @ 34     stop @ 7      stop @ 2    
+  0.3      11.6 / 18     26.1 / 46     67.5 / 95    stop @ 10   
+  0.5       9.3 / 12     16.2 / 20     24.8 / 31     32.2 / 59  
+  0.7       7.9 / 9      12.0 / 13     16.5 / 21     18.2 / 42  
+  0.9       6.8 / 7       9.9 / 10     14.2 / 17     15.5 / 39  
+  0.99      6.0 / 6       9.0 / 9      14.5 / 16     20.2 / 46  
+
+N = 64, Anderson depth 10
+  nu      A = 0.5         A = 1           A = 2           A = 4         
+  0.05     10.3 / 11     11.6 / 13     13.3 / 18     17.3 / 35  
+  0.1       9.7 / 12     11.7 / 13     13.0 / 15     14.4 / 17  
+  0.3       8.3 / 10     10.7 / 13     11.9 / 14     13.2 / 16  
+  0.5       7.8 / 9      10.0 / 11     11.6 / 13     12.7 / 14  
+  0.7       7.1 / 8       9.1 / 10     10.6 / 12     10.6 / 14  
+  0.9       6.0 / 6       8.0 / 8      10.0 / 11      9.7 / 14  
+  0.99      6.0 / 6       8.0 / 8      10.2 / 11     11.5 / 14  
+
+N = 256, Anderson depth 10
+  nu      A = 0.5         A = 1           A = 2           A = 4         
+  0.05      9.8 / 10     11.0 / 12     12.5 / 14     15.5 / 24  
+  0.1       9.1 / 10     10.8 / 12     12.2 / 14     13.1 / 15  
+  0.3       7.5 / 9       9.5 / 11     11.3 / 13     12.3 / 14  
+  0.5       6.5 / 8       8.4 / 9       9.9 / 11     10.8 / 12  
+  0.7       5.7 / 6       7.6 / 8       8.4 / 9       8.4 / 11  
+  0.9       5.0 / 5       6.6 / 7       7.7 / 8       7.4 / 11  
+  0.99      5.0 / 5       6.0 / 6       8.0 / 8       9.3 / 11  
+
+Anderson: 56 of 56 runs converged; largest iteration count 35.
+Picard:   21 of 28 runs converged.
+
+== corner: limits of the nonlinear solver, Anderson depth, and the power bound of the L1 scheme ==
+same problem as anderson; amplitude 10 (eta = 5) is the largest one the web interface admits
+
+(i) maximum iterations per step, Anderson depth 10; 'stops' = the run ends with an error
+  A    N    nu=0.05   nu=0.1    nu=0.3    nu=0.5    nu=0.7    nu=0.9    nu=0.99   
+  4    64   35        17        16        14        14        14        14        
+  4    256  24        15        14        12        11        11        11        
+  6    64   52        20        16        15        15        16        18        
+  6    256  37        16        15        13        12        13        13        
+  8    64   stops     24        16        16        17        20        25        
+  8    256  53        17        15        14        13        13        13        
+  10   64   70        39        17        18        20        24        48        
+  10   256  97        17        15        14        14        14        16        
+  largest max_n P(t_n)/P(0) - 1 over these runs: 0.0e+00 (bound for g <= 0: P(t_n) <= P(0))
+
+(ii) Anderson depth on the 28 cases of section anderson with N = 64
+  depth 0   21 of 28 converged, largest count 95
+  depth 2   28 of 28 converged, largest count 81
+  depth 5   28 of 28 converged, largest count 26
+  depth 10  28 of 28 converged, largest count 35
+  depth 20  28 of 28 converged, largest count 52
+
+== domain: fractional solitons with algebraic tails (eta = 0.5, mu = 1) ==
+
+alpha = 1.2: reference L = 640, Nx = 4096 (residual 6.9e-13, 68 iterations); tail exponent -2.20 (theory -2.20)
+   L    Nx    |amp - amp_ref|   |mass - mass_ref|/mass_ref   |phi(L/2)|/max phi
+    40   256        1.11e-03          9.59e-04               2.48e-03
+    80   512        2.38e-04          2.03e-04               5.31e-04
+   160  1024        4.97e-05          4.22e-05               1.14e-04
+   320  2048        8.88e-06          7.52e-06               2.48e-05
+  amplitude error decreases as L^p with p = 2.22, 2.26, 2.49
+  amplitude error / edge-to-peak ratio on L = 40, 80, 160, 320: 0.45, 0.45, 0.43, 0.36
+  Petviashvili tolerance (L = 80, Nx = 512), max |phi_tol - phi_1e-13|: 1e-06: 1.8e-06, 1e-08: 1.9e-08, 1e-10: 1.9e-10, 1e-12: 1.7e-12
+  exact mode, L =  40: errors 1.019e-01, 2.602e-02, 6.541e-03, 1.637e-03  orders -, 1.969, 1.992, 1.998  floor 9.7e-13
+  exact mode, L =  80: errors 1.017e-01, 2.597e-02, 6.528e-03, 1.634e-03  orders -, 1.969, 1.992, 1.998  floor 9.7e-13
+  exact mode, L = 160: errors 1.016e-01, 2.596e-02, 6.526e-03, 1.634e-03  orders -, 1.969, 1.992, 1.998  floor 9.7e-13
+  finest-level error changes by at most 0.20% between L = 40, 80 and 160
+
+alpha = 1.5: reference L = 640, Nx = 4096 (residual 6.0e-13, 52 iterations); tail exponent -2.53 (theory -2.50)
+   L    Nx    |amp - amp_ref|   |mass - mass_ref|/mass_ref   |phi(L/2)|/max phi
+    40   256        2.81e-04          1.42e-04               1.09e-03
+    80   512        4.87e-05          2.35e-05               1.83e-04
+   160  1024        8.34e-06          3.98e-06               3.19e-05
+   320  2048        1.25e-06          5.93e-07               5.60e-06
+  amplitude error decreases as L^p with p = 2.53, 2.55, 2.74
+  amplitude error / edge-to-peak ratio on L = 40, 80, 160, 320: 0.26, 0.27, 0.26, 0.22
+  Petviashvili tolerance (L = 80, Nx = 512), max |phi_tol - phi_1e-13|: 1e-06: 1.1e-06, 1e-08: 9.1e-09, 1e-10: 1.3e-10, 1e-12: 9.7e-13
+  exact mode, L =  40: errors 3.212e-02, 8.101e-03, 2.030e-03, 5.077e-04  orders -, 1.987, 1.997, 1.999  floor 8.8e-13
+  exact mode, L =  80: errors 3.214e-02, 8.107e-03, 2.031e-03, 5.081e-04  orders -, 1.987, 1.997, 1.999  floor 8.8e-13
+  exact mode, L = 160: errors 3.215e-02, 8.108e-03, 2.031e-03, 5.081e-04  orders -, 1.987, 1.997, 1.999  floor 8.8e-13
+  finest-level error changes by at most 0.07% between L = 40, 80 and 160
+
+alpha = 1.8: reference L = 640, Nx = 4096 (residual 5.2e-13, 42 iterations); tail exponent -2.84 (theory -2.80)
+   L    Nx    |amp - amp_ref|   |mass - mass_ref|/mass_ref   |phi(L/2)|/max phi
+    40   256        4.48e-05          8.90e-06               2.61e-04
+    80   512        6.31e-06          1.12e-06               3.55e-05
+   160  1024        8.85e-07          1.52e-07               5.02e-06
+   320  2048        1.11e-07          1.88e-08               7.17e-07
+  amplitude error decreases as L^p with p = 2.83, 2.83, 3.00
+  amplitude error / edge-to-peak ratio on L = 40, 80, 160, 320: 0.17, 0.18, 0.18, 0.15
+  Petviashvili tolerance (L = 80, Nx = 512), max |phi_tol - phi_1e-13|: 1e-06: 8.0e-07, 1e-08: 9.7e-09, 1e-10: 6.2e-11, 1e-12: 6.3e-13
+  exact mode, L =  40: errors 1.821e-02, 4.579e-03, 1.146e-03, 2.867e-04  orders -, 1.992, 1.998, 1.999  floor 8.3e-13
+  exact mode, L =  80: errors 1.821e-02, 4.579e-03, 1.146e-03, 2.867e-04  orders -, 1.992, 1.998, 1.999  floor 8.3e-13
+  exact mode, L = 160: errors 1.822e-02, 4.580e-03, 1.147e-03, 2.868e-04  orders -, 1.992, 1.998, 1.999  floor 8.3e-13
+  finest-level error changes by at most 0.02% between L = 40, 80 and 160
+
+== collision: periodic domain in the dynamics (space-collision, T = 25, dt = 0.01) ==
+same dx = 0.15625; L = 160 (Nx = 1024, the preset) against L = 320 (Nx = 2048). Initial profiles are
+computed by Petviashvili on each domain, so the difference contains every effect of the box size.
+  alpha = 1.2: max |q_L160 - q_L320| on |x| <= 60 at T = 25: 4.1e-03 (peak |q| 0.830, peak difference 2.3e-05)
+  alpha = 1.5: max |q_L160 - q_L320| on |x| <= 60 at T = 25: 4.3e-04 (peak |q| 1.174, peak difference 3.8e-05)
+
+== mittag: linear Caputo problem, q = E_nu(-i t^nu) e^{ix} (beta = 1, gamma = g = V = 0) ==
+L = 2 pi, Nx = 16, c = (1, 0.5i)/|.|, T = 1/4, r = auto (capped at 10); maximum error over all time nodes
+series check at nu = 1/2, t = 1/4: |series - closed form| = 1.6e-16
+  nu     r      expected   N=32        N=64        N=128       N=256       N=512        observed orders
+  0.1       10     1.000   2.173e-03   1.087e-03   5.436e-04   2.718e-04   1.359e-04    0.999, 1.000, 1.000, 1.000   (max at t = 2e-28)
+  0.3     5.67     1.700   1.100e-03   3.590e-04   1.160e-04   3.714e-05   1.181e-05    1.615, 1.630, 1.643, 1.653   (max at t = 0.0054)
+  0.5        3     1.500   1.565e-03   5.638e-04   2.020e-04   7.207e-05   2.565e-05    1.473, 1.481, 1.487, 1.490   (max at t = 0.25)
+  0.7     1.86     1.300   1.966e-03   8.200e-04   3.386e-04   1.390e-04   5.685e-05    1.262, 1.276, 1.285, 1.290   (max at t = 0.25)
+  0.9     1.22     1.100   1.562e-03   7.775e-04   3.838e-04   1.882e-04   9.173e-05    1.006, 1.018, 1.028, 1.037   (max at t = 0.25)
+  0.95    1.11     1.050   1.173e-03   5.966e-04   3.025e-04   1.530e-04   7.717e-05    0.976, 0.980, 0.984, 0.987   (max at t = 0.25)
+  0.99    1.02     1.010   8.926e-04   4.460e-04   2.229e-04   1.114e-04   5.572e-05    1.001, 1.001, 1.000, 1.000   (max at t = 0.25)
+
+== alpha2: space-fractional model at alpha = 2 against the classical model ==
+  classic-exact      max |q_space - q_classic| = 0.0e+00, max |H_space - H_classic| = 0.0e+00
+  classic-collision  max |q_space - q_classic| = 0.0e+00, max |H_space - H_classic| = 0.0e+00
+  classic-trap       max |q_space - q_classic| = 0.0e+00, max |H_space - H_classic| = 0.0e+00
+  symbol: max | |k|**2.0 - k*k | = 0.0e+00 on L = 80, Nx = 512
+
+== alpha2limit: continuity as alpha -> 2^- ==
+(i) Petviashvili profile (mu = 1, L = 80, Nx = 512) against the exact alpha = 2 profile sech(x);
+(ii) classic-collision run as a space-fractional run with alpha < 2 against the classical run (alpha = 2)
+  alpha = 2: max |phi - sech x| = 3.6e-15
+  alpha = 1.9: profile 1.67e-02, classic-collision field at T = 30 1.10e+00
+  alpha = 1.95: profile 8.05e-03, classic-collision field at T = 30 7.97e-01   ratios to previous 2.08, 1.38 for a factor 2 in 2 - alpha
+  alpha = 1.99: profile 1.57e-03, classic-collision field at T = 30 1.88e-01   ratios to previous 5.14, 4.24 for a factor 5 in 2 - alpha
+  alpha = 1.999: profile 1.56e-04, classic-collision field at T = 30 1.90e-02   ratios to previous 10.06, 9.88 for a factor 10 in 2 - alpha
+
+== independent: solvers written independently of the Manakov Lab formulations ==
+(b) uniform data q0 = 0.8 (1, 0.6i)/|.|, gamma = 1, g = 0.1, T = 1: CaputoSolver (L1, graded) vs
+    fractional Adams-Bashforth-Moulton on a uniform mesh, N = 2^13, 2^14, 2^15, Richardson-extrapolated
+    with its own observed order. The error of the extrapolated reference is estimated by the difference
+    between the extrapolations from (2^13, 2^14) and from (2^14, 2^15)
+  nu = 0.3: |L1 - ABM_extrap| = 2.952e-05, 9.367e-06, 2.956e-06, 9.281e-07  (N = 128..1024), orders 1.66, 1.66, 1.67 (expected 1.70); ABM order 1.30; error of ABM(2^15) 1.2e-07 (12.9% of the smallest difference); error of the extrapolated reference 2.4e-09 (0.3%)
+  nu = 0.6: |L1 - ABM_extrap| = 5.056e-04, 1.907e-04, 7.204e-05, 2.725e-05  (N = 128..1024), orders 1.41, 1.40, 1.40 (expected 1.40); ABM order 1.61; error of ABM(2^15) 2.4e-08 (0.1% of the smallest difference); error of the extrapolated reference 4.5e-10 (0.0%)
+  nu = 0.9: |L1 - ABM_extrap| = 6.980e-03, 3.314e-03, 1.566e-03, 7.382e-04  (N = 128..1024), orders 1.07, 1.08, 1.09 (expected 1.10); ABM order 1.87; error of ABM(2^15) 2.1e-09 (0.0% of the smallest difference); error of the extrapolated reference 1.1e-10 (0.0%)
+(c) space-collision (alpha = 1.5, L = 160, T = 10): split-step (spectral |k|^alpha) vs Crank-Nicolson
+    with the fractional centred difference, both from the same initial data, dt = 0.0025. The FCD is
+    applied through its lattice symbol |2 sin(k h/2)/h|^alpha on the same periodic grid (FFT); what
+    differs is the spatial operator and the time integrator, so the comparison tests both
+  Nx =  1024 (dx = 0.1562): max |q_split - q_CN| = 5.92e-01  (peak |q| 1.317)
+  Nx =  2048 (dx = 0.0781): max |q_split - q_CN| = 1.45e-01  (peak |q| 1.317)   order in dx 2.03
+  Nx =  4096 (dx = 0.0391): max |q_split - q_CN| = 3.58e-02  (peak |q| 1.317)   order in dx 2.02
+  Nx =  8192 (dx = 0.0195): max |q_split - q_CN| = 8.96e-03  (peak |q| 1.318)   order in dx 2.00
+  CN-FCD Richardson-extrapolated in dx (Nx = 4096, 8192) vs split-step: max difference 3.6e-04
+
+total run time 86 s

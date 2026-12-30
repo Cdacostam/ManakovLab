@@ -86,6 +86,22 @@ memory_limit=512M
 | `MANAKOV_MAX_WORK_CAPUTO` | `8e8` | budget `N²·Nx` (≈ 10⁷/s without JIT) |
 | `MANAKOV_MEMORY_LIMIT` | `512M` | memory limit for simulation requests |
 
+Besides the budgets, `api/run.php` admits each input only within fixed ranges, which keep a single request on
+ordinary shared hosting within the default wall-clock and memory limits (edit `api/run.php` to change them; the
+Python package has no such limits):
+
+| Input | Admitted range |
+|---|---|
+| `L` | 5 to 1000 |
+| `Nx` | 64 to 2048, rounded to a power of two (at most 1024 for the Caputo model) |
+| `T` | 0.01 to 200 |
+| `dt` (split-step) | 10⁻⁵ to 1, and at most `T` |
+| `N` (Caputo) | 16 to 3000 |
+| `nu` | 0.05 to 1; `r` 1 to 10 or `auto` |
+| `alpha` | 0.5 to 2 |
+| solitons | 1 to 3 |
+| request body | 64 KiB (formula preview, `api/latex.php`: 2000 characters) |
+
 Raise the budgets when the JIT is on. `MANAKOV_REPOSITORY_URL` and `MANAKOV_CITATION_URL` set the links to the
 source code and the citation file shown in the page footers, and `MANAKOV_DOI` the Zenodo DOI shown on the home
 page (links that still contain the placeholder `xxxx` are shown there as pending). The bundled `assets/vendor/plotly/plotly.min.js`
@@ -172,7 +188,7 @@ tests/             run_tests.php, reproduce.php, export_reference.php, make_home
 
 ```bash
 J="-d opcache.enable_cli=1 -d opcache.jit=tracing -d opcache.jit_buffer_size=128M"
-php $J tests/run_tests.php                                        # 30 tests, about 20 s with the JIT
+php $J tests/run_tests.php                                        # 32 tests, about 20 s with the JIT
 php $J tests/reproduce.php all --json=../../results/reproduce.json > ../../results/reproduce.txt   # Sec. 3
 php $J tests/reproduce.php timing                                 # Table 5 (median of three runs)
 php $J tests/export_reference.php ../../results/php_reference.json   # input of src/python/crosscheck.py

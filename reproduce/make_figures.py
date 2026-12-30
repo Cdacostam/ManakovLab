@@ -1,11 +1,12 @@
-"""Figures 1-4 of the article describing Manakov Lab (submitted to SoftwareX).
+"""Figures 1, 2, 4 and 5 of the article describing Manakov Lab (submitted to SoftwareX).
 
     python reproduce/make_figures.py [results/reproduce.json] [--out DIR]
 
-Fig. 2 uses the convergence data written by ``src/php/tests/reproduce.php``; Figs. 3 and 4 are computed
+Fig. 3 is the UI capture made by ``reproduce/ui/make_figure3.js``.
+Fig. 2 uses the convergence data written by ``src/php/tests/reproduce.php``; Figs. 4 and 5 are computed
 with the Python port of the numerical core, which agrees with the PHP engine to about 1e-12
 (see ``src/python/crosscheck.py``). Output, by default in ``reproduce/figures/``: ``Figure_1.pdf`` (architecture of
-the web application), ``Figure_2.pdf`` (convergence), ``Figure_3.pdf`` (collision) and ``Figure_4.pdf`` (power under
+the web application), ``Figure_2.pdf`` (convergence), ``Figure_4.pdf`` (collision) and ``Figure_5.pdf`` (power under
 Caputo memory), with PNG copies alongside.
 """
 from __future__ import annotations
@@ -44,7 +45,7 @@ def power_history(preset, **over):
 
 def fig_validation(rep: dict):
     t2 = rep["table3"]
-    fig, ax = plt.subplots(1, 2, figsize=(8.0, 3.1))
+    fig, ax = plt.subplots(1, 2, figsize=(7.2, 2.9))
 
     a = ax[0]
     for key, lab, mk in (("classic_exact", "classical, exact", "o"), ("space_exact", r"fractional $\alpha=1.5$, exact", "s")):
@@ -100,11 +101,12 @@ def fig_power():
         a.annotate(rf"$\nu={nu}$", (t[-1], ends[nu]), xytext=(t[-1] + 0.4, ypos[nu]), textcoords="data",
                    va="center", color=c, fontsize=8)
     a.set_xlim(0, 18.5)
+    a.set_xticks([0, 3, 6, 9, 12, 15])
     a.set_ylim(0, 1.05)
     a.set_xlabel(r"$t$")
     a.set_ylabel(r"$P(t)/P(0)$")
     fig.tight_layout()
-    save(fig, "Figure_4")
+    save(fig, "Figure_5")
 
 
 def fig_architecture():
@@ -118,15 +120,15 @@ def fig_architecture():
     def layer(y0, y1, label):
         ax.add_patch(FancyBboxPatch((1, y0), 98, y1 - y0, boxstyle="round,pad=0,rounding_size=1.5",
                                     fc="0.97", ec="0.7", lw=0.8))
-        ax.text(2.2, y1 - 1.2, label, ha="left", va="top", fontsize=8, fontweight="bold", color="0.4",
+        ax.text(2.2, y1 - 1.2, label, ha="left", va="top", fontsize=11, fontweight="bold", color="0.4",
                 family="sans-serif")
 
     def box(xc, yc, w, title, sub, key=False):
         ax.add_patch(FancyBboxPatch((xc - w / 2, yc - 3.4), w, 6.8, boxstyle="round,pad=0,rounding_size=1",
                                     fc="#eef2fb" if key else "white", ec="#1f3f99" if key else "0.45",
                                     lw=1.2 if key else 0.8))
-        ax.text(xc, yc + 1.3, title, ha="center", va="center", fontsize=9, fontweight="bold", family="sans-serif")
-        ax.text(xc, yc - 1.5, sub, ha="center", va="center", fontsize=7.5, family="sans-serif")
+        ax.text(xc, yc + 1.3, title, ha="center", va="center", fontsize=12, fontweight="bold", family="sans-serif")
+        ax.text(xc, yc - 1.5, sub, ha="center", va="center", fontsize=10.5, family="sans-serif")
         return (xc, yc, w)
 
     def arrow(p, q, both=False, label=None, side="right", ly=None):
@@ -135,12 +137,12 @@ def fig_architecture():
             my = ly if ly is not None else (p[1] + q[1]) / 2
             mx = p[0] + (q[0] - p[0]) * (my - p[1]) / (q[1] - p[1])
             ax.text(mx + (1 if side == "right" else -1), my, label, ha="left" if side == "right" else "right",
-                    va="center", fontsize=7.5, color="0.35", family="sans-serif")
+                    va="center", fontsize=10.5, color="0.35", family="sans-serif")
 
     layer(48, 61, "Browser")
     idx = box(14, 53, 22, "lab.php", "page, forms, theory")
     app = box(38.5, 53, 21, "app.js", "controller, export", key=True)
-    ktx = box(62, 53, 20, "KaTeX", "renders all mathematics")
+    ktx = box(62, 53, 21, "KaTeX", "renders mathematics")
     plt_ = box(85, 53, 22, "Plotly.js", "3D surfaces, 2D charts")
     layer(28, 44, "API layer (PHP)")
     ltx = box(24, 34, 30, "api/latex.php", "formula → AST → LaTeX")
@@ -180,7 +182,7 @@ def fig_collision():
     sel = np.abs(x) <= 30
     T, X = np.array(ts), x[sel]
     I1, I2 = np.array(I1)[:, sel], np.array(I2)[:, sel]
-    fig, ax = plt.subplots(1, 3, figsize=(10.5, 3.0), sharey=True)
+    fig, ax = plt.subplots(1, 3, figsize=(7.2, 2.6), sharey=True)   # printed at text width: fonts at caption size
     for a, data, title in zip(ax, (I1 + I2, I1, I2),
                               (r"(a) $|q_1|^2+|q_2|^2$", r"(b) $|q_1|^2$", r"(c) $|q_2|^2$")):
         m = a.pcolormesh(X, T, data, shading="auto", cmap="magma", rasterized=True,
@@ -191,7 +193,7 @@ def fig_collision():
         fig.colorbar(m, ax=a, pad=0.02)
     ax[0].set_ylabel(r"$t$")
     fig.tight_layout()
-    save(fig, "Figure_3")
+    save(fig, "Figure_4")
 
 
 if __name__ == "__main__":

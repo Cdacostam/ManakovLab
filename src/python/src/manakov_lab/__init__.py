@@ -5,7 +5,8 @@ variable-coefficient and Riesz space-fractional Manakov systems, the L1 scheme o
 Caputo time-fractional system, Petviashvili iteration, exact and manufactured solutions and convergence
 studies. It is used to cross-check the PHP results (see ``crosscheck.py``).
 """
-__version__ = "1.0.0"
+__version__ = "1.1.0"
+SCHEMA_VERSION = 1   # JSON schema of results and setups (docs/EXPORT_SCHEMA.md), as MANAKOV_LAB_SCHEMA in PHP
 
 from .core import (CaputoSolver, SimulationError, SplitStepSolver, fractional_soliton, grid,  # noqa: E402
                    manakov)
@@ -19,4 +20,4 @@ def run_preset(preset_id: str, **overrides) -> dict:
 
 
 __all__ = ["CaputoSolver", "SimulationError", "SplitStepSolver", "Simulation", "PRESETS", "problem",
-           "run_preset", "fractional_soliton", "grid", "manakov", "__version__"]
+           "run_preset", "fractional_soliton", "grid", "manakov", "__version__", "SCHEMA_VERSION"]
